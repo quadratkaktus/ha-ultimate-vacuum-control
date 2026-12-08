@@ -1,4 +1,4 @@
-# 💡 Ultimate Vacuum Control V1.0 (Home Assistant Blueprint)
+# 💡 Ultimate Vacuum Control (Home Assistant Blueprint)
 
 [![Open your Home Assistant instance and show the blueprint import dialog with a specific blueprint pre-filled.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2FDEIN-USERNAME%2FDEIN-REPO%2Fmain%2Fblueprints%2Fautomation%2Fquadratkaktus%2Fultimate_vacuum_control.yaml)
 
