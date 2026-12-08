@@ -1,6 +1,6 @@
 blueprint:
-  name: "💡 Ultimate Vacuum Control V1.0"
-  author: "quadratkaktus"
+  name: "💡 Ultimate Vacuum Control V1.1"
+  author: quadratkaktus
   description: >
     ## Ultimate Vacuum Cleaner Control (All Helpers Optional)
     Automates your robot vacuum using fixed times, optional schedule helpers, multi-person presence detection, optional vacation mode, optional guest mode, quiet hours (Do Not Disturb), daily run limits, and a minimum time interval between runs.
@@ -13,88 +13,100 @@ blueprint:
     * **Schedule (`schedule`):** Optional schedule helpers for Standard / Vacation mode
   domain: automation
   input:
-    # --- SECTION 1: DEVICES, LIMITS & COUNTERS ---
     devices_and_limits:
-      name: "Devices, Counters & Limits"
+      name: Devices, Counters & Limits
       icon: mdi:robot-vacuum
-      description: "Core vacuum device, optional counters, daily run limit, minimum spacing between runs, and leave-home behavior."
+      description: Core vacuum device, optional counters, daily run limit, minimum spacing between runs, and leave-home behavior.
       collapsed: false
       input:
         vacuum_robot:
           name: "🤖 [1/7] Vacuum Robot (Required)"
           selector:
             entity:
-              domain: vacuum
+              domain:
+                - vacuum
+              multiple: false
+              reorder: false
         counter_filter:
           name: "🤖 [2/7] Filter Counter Helper (Optional)"
-          description: "Optional counter helper tracking total runs before filter maintenance (e.g. counter.hlp_...). Leave empty to disable filter tracking. [Create a 'Counter' helper](https://my.home-assistant.io/redirect/helpers/)."
+          description: Optional counter helper tracking total runs before filter maintenance (e.g. counter.hlp_...). Leave empty to disable filter tracking. [Create a 'Counter' helper](https://my.home-assistant.io/redirect/helpers/).
           default: ""
           selector:
             entity:
-              domain: counter
+              domain:
+                - counter
+              multiple: false
+              reorder: false
         counter_limit:
           name: "🤖 [3/7] Filter Limit (Runs)"
-          description: "Only used if a Filter Counter Helper is selected."
+          description: Only used if a Filter Counter Helper is selected.
           default: 10
           selector:
             number:
-              min: 1
-              max: 100
+              min: 1.0
+              max: 100.0
               mode: box
+              step: 1.0
         daily_runs_counter:
           name: "🤖 [4/7] Daily Runs Counter Helper (Optional)"
-          description: "Optional counter helper (e.g. counter.hlp_vacuum_daily_runs) tracking automatic runs today. Automatically reset at 00:00:00. Leave empty for unlimited daily runs. [Create a 'Counter' helper](https://my.home-assistant.io/redirect/helpers/)."
+          description: Optional counter helper (e.g. counter.hlp_vacuum_daily_runs) tracking automatic runs today. Automatically reset at 00:00:00. Leave empty for unlimited daily runs. [Create a 'Counter' helper](https://my.home-assistant.io/redirect/helpers/).
           default: ""
           selector:
             entity:
-              domain: counter
+              domain:
+                - counter
+              multiple: false
+              reorder: false
         max_daily_runs:
           name: "🤖 [5/7] Max Automatic Runs Per Day"
-          description: "Maximum number of automatic cleaning runs allowed per day (only active if a Daily Runs Counter Helper is selected)."
+          description: Maximum number of automatic cleaning runs allowed per day (only active if a Daily Runs Counter Helper is selected).
           default: 2
           selector:
             number:
-              min: 0
-              max: 20
+              min: 0.0
+              max: 20.0
               mode: box
+              step: 1.0
         min_interval_between_runs:
           name: "🤖 [6/7] Minimum Time Between Runs"
-          description: "Minimum time that must pass between two automatic cleaning runs (works with or without a Daily Runs Counter Helper)."
+          description: Minimum time that must pass between two automatic cleaning runs (works with or without a Daily Runs Counter Helper).
           default:
             hours: 3
             minutes: 0
             seconds: 0
           selector:
-            duration: {}
+            duration:
+              enable_second: true
         always_clean_on_leave:
           name: "🤖 [7/7] Always Clean When Everyone Leaves"
-          description: "If enabled, the last person leaving home (after delay) triggers cleaning even before standard cleaning time (respecting daily limit, minimum interval, quiet hours, vacation/guest mode, and latest forced time)."
+          description: If enabled, the last person leaving home (after delay) triggers cleaning even before standard cleaning time (respecting daily limit, minimum interval, quiet hours, vacation/guest mode, and latest forced time).
           default: false
           selector:
             boolean: {}
-
-    # --- SECTION 2: STANDARD MODE ---
     standard_mode_section:
-      name: "Standard Mode"
+      name: Standard Mode
       icon: mdi:calendar-clock
-      description: "Daily activation method, fixed cleaning time, and optional schedule helper."
+      description: Daily activation method, fixed cleaning time, and optional schedule helper.
       collapsed: false
       input:
         standard_control_mode:
           name: "📅 [1/3] Activation Method (Standard)"
-          description: "Define which triggers are active for normal daily routines."
-          default: "both"
+          description: Define which triggers are active for normal daily routines.
+          default: both
           selector:
             select:
               options:
-                - label: "Fixed time only"
-                  value: "time"
-                - label: "Schedule helper only"
-                  value: "schedule"
-                - label: "Allow both"
-                  value: "both"
-                - label: "Disabled"
-                  value: "disabled"
+                - label: Fixed time only
+                  value: time
+                - label: Schedule helper only
+                  value: schedule
+                - label: Allow both
+                  value: both
+                - label: Disabled
+                  value: disabled
+              multiple: false
+              custom_value: false
+              sort: false
         time_trigger:
           name: "📅 [2/3] Standard Cleaning Time"
           default: "09:00:00"
@@ -102,22 +114,23 @@ blueprint:
             time: {}
         schedule_trigger:
           name: "📅 [3/3] Schedule Helper - Standard (Optional)"
-          description: "Optional schedule helper. Triggers when it turns 'on'. [Create a 'Schedule' helper](https://my.home-assistant.io/redirect/helpers/)."
+          description: Optional schedule helper. Triggers when it turns 'on'. [Create a 'Schedule' helper](https://my.home-assistant.io/redirect/helpers/).
           default: []
           selector:
             entity:
-              domain: schedule
-
-    # --- SECTION 3: QUIET HOURS / DO NOT DISTURB ---
+              domain:
+                - schedule
+              multiple: false
+              reorder: false
     quiet_hours_section:
-      name: "Quiet Hours (Do Not Disturb)"
+      name: Quiet Hours (Do Not Disturb)
       icon: mdi:sleep
-      description: "Block automatic starts during quiet hours and optionally send an active vacuum back to the dock."
+      description: Block automatic starts during quiet hours and optionally send an active vacuum back to the dock.
       collapsed: true
       input:
         dnd_enabled:
           name: "🔇 [1/4] Enable Quiet Hours (Do Not Disturb)"
-          description: "Prevent any automatic cleaning runs during quiet hours."
+          description: Prevent any automatic cleaning runs during quiet hours.
           default: true
           selector:
             boolean: {}
@@ -133,80 +146,88 @@ blueprint:
             time: {}
         dnd_return_on_start:
           name: "🔇 [4/4] Send Vacuum Back to Dock When Quiet Hours Start"
-          description: "If the vacuum is currently cleaning when quiet hours begin, send it back to the dock."
+          description: If the vacuum is currently cleaning when quiet hours begin, send it back to the dock.
           default: false
           selector:
             boolean: {}
-
-    # --- SECTION 4: GUEST MODE ---
     guest_mode_section:
-      name: "Guest Mode"
+      name: Guest Mode
       icon: mdi:account-group
       description: "Optional behavior when guests are visiting: skip cleaning or use an alternative start time."
       collapsed: true
       input:
         guest_mode:
           name: "🛋️ [1/4] Guest Mode Helper (Optional)"
-          description: "Optional toggle helper indicating guests are present. Leave empty if unused. [Create a 'Toggle' (input_boolean) helper](https://my.home-assistant.io/redirect/helpers/)."
+          description: Optional toggle helper indicating guests are present. Leave empty if unused. [Create a 'Toggle' (input_boolean) helper](https://my.home-assistant.io/redirect/helpers/).
           default: ""
           selector:
             entity:
-              domain: input_boolean
+              domain:
+                - input_boolean
+              multiple: false
+              reorder: false
         guest_action:
           name: "🛋️ [2/4] Guest Mode Behavior"
-          description: "Choose how the vacuum behaves when Guest Mode is 'on'."
-          default: "skip"
+          description: Choose how the vacuum behaves when Guest Mode is 'on'.
+          default: skip
           selector:
             select:
               options:
-                - label: "Skip all automatic cleanings"
-                  value: "skip"
-                - label: "Use alternative guest time (only if everyone leaves)"
-                  value: "custom_time_away"
-                - label: "Use alternative guest time + force start at guest deadline"
-                  value: "custom_time_forced"
+                - label: Skip all automatic cleanings
+                  value: skip
+                - label: Use alternative guest time (only if everyone leaves)
+                  value: custom_time_away
+                - label: Use alternative guest time + force start at guest deadline
+                  value: custom_time_forced
+              multiple: false
+              custom_value: false
+              sort: false
         guest_cleaning_time:
           name: "🛋️ [3/4] Guest Cleaning Time"
-          description: "Alternative start time used when Guest Mode is 'on'."
+          description: Alternative start time used when Guest Mode is 'on'.
           default: "12:00:00"
           selector:
             time: {}
         guest_forced_time:
           name: "🛋️ [4/4] Guest Latest Forced Start Time"
-          description: "Forces start at this time during Guest Mode if 'force start at guest deadline' is selected."
+          description: Forces start at this time during Guest Mode if 'force start at guest deadline' is selected.
           default: "16:00:00"
           selector:
             time: {}
-
-    # --- SECTION 5: VACATION MODE ---
     vacation_mode_section:
-      name: "Vacation Mode"
+      name: Vacation Mode
       icon: mdi:beach
-      description: "Optional schedule and cleaning time while away on vacation."
+      description: Optional schedule and cleaning time while away on vacation.
       collapsed: true
       input:
         vacation_mode:
           name: "🏖️ [1/4] Vacation Mode Helper (Optional)"
-          description: "Optional toggle helper signaling you are away on vacation. Leave empty if unused. [Create a 'Toggle' (input_boolean) helper](https://my.home-assistant.io/redirect/helpers/)."
+          description: Optional toggle helper signaling you are away on vacation. Leave empty if unused. [Create a 'Toggle' (input_boolean) helper](https://my.home-assistant.io/redirect/helpers/).
           default: ""
           selector:
             entity:
-              domain: input_boolean
+              domain:
+                - input_boolean
+              multiple: false
+              reorder: false
         vacation_control_mode:
           name: "🏖️ [2/4] Activation Method (Vacation)"
-          description: "Define which triggers are active during vacation."
-          default: "both"
+          description: Define which triggers are active during vacation.
+          default: both
           selector:
             select:
               options:
-                - label: "Fixed time only"
-                  value: "time"
-                - label: "Schedule helper only"
-                  value: "schedule"
-                - label: "Allow both"
-                  value: "both"
-                - label: "Disabled"
-                  value: "disabled"
+                - label: Fixed time only
+                  value: time
+                - label: Schedule helper only
+                  value: schedule
+                - label: Allow both
+                  value: both
+                - label: Disabled
+                  value: disabled
+              multiple: false
+              custom_value: false
+              sort: false
         vacation_time:
           name: "🏖️ [3/4] Vacation Cleaning Time"
           default: "11:00:00"
@@ -214,22 +235,23 @@ blueprint:
             time: {}
         vacation_schedule_trigger:
           name: "🏖️ [4/4] Schedule Helper - Vacation (Optional)"
-          description: "Optional schedule helper for vacation mode. [Create a 'Schedule' helper](https://my.home-assistant.io/redirect/helpers/)."
+          description: Optional schedule helper for vacation mode. [Create a 'Schedule' helper](https://my.home-assistant.io/redirect/helpers/).
           default: []
           selector:
             entity:
-              domain: schedule
-
-    # --- SECTION 6: PRESENCE & FORCED START ---
+              domain:
+                - schedule
+              multiple: false
+              reorder: false
     presence_section:
-      name: "Presence & Forced Start"
+      name: Presence & Forced Start
       icon: mdi:home-account
-      description: "Multi-person presence check, absence delay, and latest forced start time."
+      description: Multi-person presence check, absence delay, and latest forced start time.
       collapsed: false
       input:
         presence_entities:
           name: "👥 [1/3] Household Presence Entities (Optional)"
-          description: "Select family members (person.*) or zone.home. Leave empty to start immediately at scheduled times without waiting for absence."
+          description: Select family members (person.*) or zone.home. Leave empty to start immediately at scheduled times without waiting for absence.
           default: []
           selector:
             entity:
@@ -237,41 +259,57 @@ blueprint:
                 - person
                 - zone
               multiple: true
+              reorder: false
         presence_delay:
           name: "👥 [2/3] Absence Delay"
-          description: "How long everyone must be away before presence-based cleaning starts."
+          description: How long everyone must be away before presence-based cleaning starts.
           default:
             minutes: 10
           selector:
-            duration: {}
+            duration:
+              enable_second: true
         delay_time:
           name: "👥 [3/3] Standard Latest Forced Start Time"
-          description: "Forces start at this time in Standard Mode if someone is still home."
+          description: Forces start at this time in Standard Mode if someone is still home.
           default: "14:00:00"
           selector:
             time: {}
-
-    # --- SECTION 7: NOTIFICATIONS ---
     notifications_section:
-      name: "Notifications"
+      name: Notifications
       icon: mdi:bell-ring
-      description: "Optional mobile_app targets for filter maintenance alerts and one-tap reset."
+      description: Optional mobile_app targets, notification language, and one-tap filter reset.
       collapsed: true
       input:
         notify_targets:
-          name: "📱 [1/1] Notification Targets (Optional)"
-          description: "Select one or more mobile_app notify entities (e.g. notify.mobile_app_phone_a)."
+          name: "📱 [1/2] Notification Targets (Optional)"
+          description: Select one or more mobile_app notify entities (e.g. notify.mobile_app_phone_a).
           default: []
           selector:
             entity:
-              domain: notify
+              domain:
+                - notify
               multiple: true
-
+              reorder: false
+        notification_language:
+          name: "🌐 [2/2] Notification Language"
+          description: Choose the language for maintenance notifications and action buttons.
+          default: en
+          selector:
+            select:
+              options:
+                - label: English
+                  value: en
+                - label: Deutsch (German)
+                  value: de
+              multiple: false
+              custom_value: false
+              sort: false
+  source_url: https://raw.githubusercontent.com/quadratkaktus/ha-ultimate-vacuum-control/refs/heads/main/blueprints/automation/quadratkaktus/ultimate_vacuum_control.yaml
 mode: restart
-
 variables:
   vacuum_robot_var: !input vacuum_robot
   counter_filter_var: !input counter_filter
+  counter_limit_var: !input counter_limit
   daily_runs_counter_var: !input daily_runs_counter
   max_daily_runs_var: !input max_daily_runs
   min_interval_var: !input min_interval_between_runs
@@ -290,20 +328,17 @@ variables:
   vacation_control_mode_var: !input vacation_control_mode
   presence_entities_var: !input presence_entities
   notify_targets_var: !input notify_targets
+  notification_language_var: !input notification_language
   delay_time_var: !input delay_time
-
-  # Helper presence flags (safe when inputs are empty)
+  vacuum_name: >
+    {{ state_attr(vacuum_robot_var, 'friendly_name') or vacuum_robot_var }}
   has_filter_counter: "{{ counter_filter_var is not none and counter_filter_var != '' and counter_filter_var != [] }}"
   has_daily_counter: "{{ daily_runs_counter_var is not none and daily_runs_counter_var != '' and daily_runs_counter_var != [] }}"
   is_guest_active: "{{ guest_mode_var is not none and guest_mode_var != '' and guest_mode_var != [] and is_state(guest_mode_var, 'on') }}"
   is_vacation_active: "{{ vacation_mode_var is not none and vacation_mode_var != '' and vacation_mode_var != [] and is_state(vacation_mode_var, 'on') }}"
-
-  # Converts duration dict {hours, minutes, seconds} to total seconds
   min_interval_seconds: >
     {% set d = min_interval_var if min_interval_var is mapping else {} %}
     {{ (d.get('hours', 0) | int(0)) * 3600 + (d.get('minutes', 0) | int(0)) * 60 + (d.get('seconds', 0) | int(0)) }}
-
-  # Checks daily run count (if daily counter is used) AND minimum elapsed time (works with or without counters)
   can_start_run: >
     {% set interval_sec = min_interval_seconds | float(0) %}
     {% if (has_daily_counter | bool) %}
@@ -330,8 +365,6 @@ variables:
         true
       {% endif %}
     {% endif %}
-
-  # Evaluates to true when no presence entities are configured OR all selected entities are away
   everyone_away: >
     {% if presence_entities_var is none or (presence_entities_var | count) == 0 %}
       true
@@ -350,8 +383,6 @@ variables:
       {% endfor %}
       {{ ns.away }}
     {% endif %}
-
-  # Evaluates to true when Quiet Hours are enabled and current time falls inside the window
   in_quiet_hours: >
     {% if not (dnd_enabled_var | bool) %}
       false
@@ -365,19 +396,13 @@ variables:
         {{ now_t >= start_t or now_t < end_t }}
       {% endif %}
     {% endif %}
-
 trigger:
-  # Midnight reset for daily run counter
   - platform: time
     at: "00:00:00"
     id: midnight_reset
-
-  # Quiet hours start trigger (for optional return-to-dock)
   - platform: time
     at: !input dnd_start
     id: dnd_started
-
-  # Standard mode triggers
   - platform: time
     at: !input time_trigger
     id: normal_time_clock
@@ -385,13 +410,9 @@ trigger:
     entity_id: !input schedule_trigger
     to: "on"
     id: normal_time_schedule
-
-  # Guest mode time trigger
   - platform: time
     at: !input guest_cleaning_time
     id: guest_time_clock
-
-  # Vacation mode triggers
   - platform: time
     at: !input vacation_time
     id: vacation_time_clock
@@ -399,27 +420,20 @@ trigger:
     entity_id: !input vacation_schedule_trigger
     to: "on"
     id: vacation_time_schedule
-
-  # Presence trigger
   - platform: state
     entity_id: !input presence_entities
     for: !input presence_delay
     id: presence_changed
-
-  # Notification action reset trigger
   - platform: event
     event_type: mobile_app_notification_action
     event_data:
       action: RESET_VACUUM_FILTER
     id: reset_action
-
 condition:
   - condition: template
     value_template: "{{ vacuum_robot_var is not none and vacuum_robot_var != '' }}"
-
 action:
   - choose:
-      # CASE 0: Daily counter reset at midnight (only if daily counter is configured)
       - conditions:
           - condition: trigger
             id: midnight_reset
@@ -428,9 +442,7 @@ action:
         sequence:
           - action: counter.reset
             target:
-              entity_id: !input daily_runs_counter
-
-      # CASE 1: Quiet hours started -> optionally return vacuum to dock
+              entity_id: "{{ daily_runs_counter_var }}"
       - conditions:
           - condition: trigger
             id: dnd_started
@@ -438,13 +450,11 @@ action:
             value_template: "{{ (dnd_enabled_var | bool) and (dnd_return_on_start_var | bool) }}"
           - condition: state
             entity_id: !input vacuum_robot
-            state: "cleaning"
+            state: cleaning
         sequence:
           - action: vacuum.return_to_base
             target:
-              entity_id: !input vacuum_robot
-
-      # CASE 2: Filter cleared button pressed on phone
+              entity_id: "{{ vacuum_robot_var }}"
       - conditions:
           - condition: trigger
             id: reset_action
@@ -455,17 +465,15 @@ action:
             then:
               - action: counter.reset
                 target:
-                  entity_id: !input counter_filter
+                  entity_id: "{{ counter_filter_var }}"
           - repeat:
               for_each: "{{ notify_targets_var }}"
               sequence:
                 - action: "{{ repeat.item }}"
                   data:
-                    message: "clear_notification"
+                    message: clear_notification
                     data:
-                      tag: "vacuum_filter_nag"
-
-      # CASE 3: Vacation mode triggers (only when vacation_mode is ON and outside quiet hours)
+                      tag: vacuum_filter_nag
       - conditions:
           - condition: template
             value_template: "{{ is_vacation_active | bool }}"
@@ -482,23 +490,21 @@ action:
         sequence:
           - action: vacuum.start
             target:
-              entity_id: !input vacuum_robot
+              entity_id: "{{ vacuum_robot_var }}"
           - if:
               - condition: template
                 value_template: "{{ has_filter_counter | bool }}"
             then:
               - action: counter.increment
                 target:
-                  entity_id: !input counter_filter
+                  entity_id: "{{ counter_filter_var }}"
           - if:
               - condition: template
                 value_template: "{{ has_daily_counter | bool }}"
             then:
               - action: counter.increment
                 target:
-                  entity_id: !input daily_runs_counter
-
-      # CASE 4: Guest mode alternative time (vacation_mode OFF, guest_mode ON, outside quiet hours)
+                  entity_id: "{{ daily_runs_counter_var }}"
       - conditions:
           - condition: trigger
             id: guest_time_clock
@@ -572,23 +578,21 @@ action:
             then:
               - action: vacuum.start
                 target:
-                  entity_id: !input vacuum_robot
+                  entity_id: "{{ vacuum_robot_var }}"
               - if:
                   - condition: template
                     value_template: "{{ has_filter_counter | bool }}"
                 then:
                   - action: counter.increment
                     target:
-                      entity_id: !input counter_filter
+                      entity_id: "{{ counter_filter_var }}"
               - if:
                   - condition: template
                     value_template: "{{ has_daily_counter | bool }}"
                 then:
                   - action: counter.increment
                     target:
-                      entity_id: !input daily_runs_counter
-
-      # CASE 5: Standard time / schedule triggers (vacation_mode OFF, guest_mode OFF, outside quiet hours)
+                      entity_id: "{{ daily_runs_counter_var }}"
       - conditions:
           - condition: template
             value_template: "{{ not (is_vacation_active | bool) }}"
@@ -643,23 +647,21 @@ action:
             then:
               - action: vacuum.start
                 target:
-                  entity_id: !input vacuum_robot
+                  entity_id: "{{ vacuum_robot_var }}"
               - if:
                   - condition: template
                     value_template: "{{ has_filter_counter | bool }}"
                 then:
                   - action: counter.increment
                     target:
-                      entity_id: !input counter_filter
+                      entity_id: "{{ counter_filter_var }}"
               - if:
                   - condition: template
                     value_template: "{{ has_daily_counter | bool }}"
                 then:
                   - action: counter.increment
                     target:
-                      entity_id: !input daily_runs_counter
-
-      # CASE 6: Everyone left home trigger (outside quiet hours)
+                      entity_id: "{{ daily_runs_counter_var }}"
       - conditions:
           - condition: trigger
             id: presence_changed
@@ -675,7 +677,7 @@ action:
             value_template: "{{ not ((is_guest_active | bool) and guest_action_var == 'skip') }}"
           - condition: state
             entity_id: !input vacuum_robot
-            state: "docked"
+            state: docked
           - condition: template
             value_template: >
               {% if (is_guest_active | bool) %}
@@ -694,23 +696,21 @@ action:
         sequence:
           - action: vacuum.start
             target:
-              entity_id: !input vacuum_robot
+              entity_id: "{{ vacuum_robot_var }}"
           - if:
               - condition: template
                 value_template: "{{ has_filter_counter | bool }}"
             then:
               - action: counter.increment
                 target:
-                  entity_id: !input counter_filter
+                  entity_id: "{{ counter_filter_var }}"
           - if:
               - condition: template
                 value_template: "{{ has_daily_counter | bool }}"
             then:
               - action: counter.increment
                 target:
-                  entity_id: !input daily_runs_counter
-
-  # Check filter limit after a run (only if filter counter & notify targets are configured)
+                  entity_id: "{{ daily_runs_counter_var }}"
   - if:
       - condition: template
         value_template: "{{ has_filter_counter | bool }}"
@@ -721,9 +721,8 @@ action:
               - midnight_reset
               - dnd_started
               - reset_action
-      - condition: numeric_state
-        entity_id: !input counter_filter
-        above: !input counter_limit
+      - condition: template
+        value_template: "{{ (states(counter_filter_var) | int(0)) > (counter_limit_var | int(0)) }}"
       - condition: template
         value_template: "{{ (notify_targets_var | count) > 0 }}"
     then:
@@ -732,10 +731,25 @@ action:
           sequence:
             - action: "{{ repeat.item }}"
               data:
-                title: "🧹 Vacuum Maintenance"
-                message: "The filter needs to be emptied! Total runs: {{ states(counter_filter_var) }}."
+                title: >
+                  {% if notification_language_var == 'de' %}
+                    🧹 Staubsauger-Wartung – {{ vacuum_name }}
+                  {% else %}
+                    🧹 Vacuum Maintenance – {{ vacuum_name }}
+                  {% endif %}
+                message: >
+                  {% if notification_language_var == 'de' %}
+                    Der Filter muss geleert werden! Bisherige Fahrten: {{ states(counter_filter_var) }}.
+                  {% else %}
+                    The filter needs to be emptied! Total runs: {{ states(counter_filter_var) }}.
+                  {% endif %}
                 data:
-                  tag: "vacuum_filter_nag"
+                  tag: vacuum_filter_nag
                   actions:
-                    - action: "RESET_VACUUM_FILTER"
-                      title: "✅ Filter cleared"
+                    - action: RESET_VACUUM_FILTER
+                      title: >
+                        {% if notification_language_var == 'de' %}
+                          ✅ Filter geleert
+                        {% else %}
+                          ✅ Filter cleared
+                        {% endif %}
