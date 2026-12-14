@@ -1,5 +1,5 @@
 blueprint:
-  name: "💡 Ultimate Vacuum Control V1.2"
+  name: "💡 Ultimate Vacuum Control V1.3"
   author: quadratkaktus
   description: >
     ## Ultimate Vacuum Cleaner Control (All Helpers Optional)
@@ -277,11 +277,11 @@ blueprint:
     notifications_section:
       name: Notifications
       icon: mdi:bell-ring
-      description: Optional mobile_app targets, notification language, and one-tap filter reset.
+      description: Optional mobile_app targets, notification delivery timing, language, and one-tap filter reset.
       collapsed: true
       input:
         notify_targets:
-          name: "📱 [1/2] Notification Targets (Optional)"
+          name: "📱 [1/3] Notification Targets (Optional)"
           description: Select one or more mobile_app notify entities (e.g. notify.qk_iphone13pm -> automatically calls notify.mobile_app_qk_iphone13pm).
           default: []
           selector:
@@ -290,8 +290,22 @@ blueprint:
                 - notify
               multiple: true
               reorder: false
+        notification_timing:
+          name: "⏱️ [2/3] Notification Delivery Timing"
+          description: Send the filter maintenance alert as soon as the vacuum returns to the dock, or wait until someone arrives back home.
+          default: docked_immediate
+          selector:
+            select:
+              options:
+                - label: Immediately when vacuum returns to dock
+                  value: docked_immediate
+                - label: When someone is back home (after returning to dock)
+                  value: docked_when_home
+              multiple: false
+              custom_value: false
+              sort: false
         notification_language:
-          name: "🌐 [2/2] Notification Language"
+          name: "🌐 [3/3] Notification Language"
           description: Choose the language for maintenance notifications and action buttons.
           default: en
           selector:
@@ -328,6 +342,7 @@ variables:
   vacation_control_mode_var: !input vacation_control_mode
   presence_entities_var: !input presence_entities
   notify_targets_var: !input notify_targets
+  notification_timing_var: !input notification_timing
   notification_language_var: !input notification_language
   delay_time_var: !input delay_time
   vacuum_name: >
@@ -383,6 +398,12 @@ variables:
       {% endfor %}
       {{ ns.away }}
     {% endif %}
+  someone_home: >
+    {% if presence_entities_var is none or (presence_entities_var | count) == 0 %}
+      true
+    {% else %}
+      {{ not (everyone_away | bool) }}
+    {% endif %}
   in_quiet_hours: >
     {% if not (dnd_enabled_var | bool) %}
       false
@@ -424,6 +445,29 @@ trigger:
     entity_id: !input presence_entities
     for: !input presence_delay
     id: presence_changed
+  - platform: template
+    value_template: >
+      {% if presence_entities_var is none or (presence_entities_var | count) == 0 %}
+        false
+      {% else %}
+        {% set ns = namespace(home=false) %}
+        {% for ent in presence_entities_var %}
+          {% if ent.startswith('zone.') %}
+            {% if (states(ent) | int(0)) > 0 %}{% set ns.home = true %}{% endif %}
+          {% else %}
+            {% if is_state(ent, 'home') %}{% set ns.home = true %}{% endif %}
+          {% endif %}
+        {% endfor %}
+        {{ ns.home }}
+      {% endif %}
+    id: presence_arrived_home
+  - platform: state
+    entity_id: !input vacuum_robot
+    from:
+      - cleaning
+      - returning
+    to: docked
+    id: vacuum_docked
   - platform: event
     event_type: mobile_app_notification_action
     event_data:
@@ -720,17 +764,20 @@ action:
   - if:
       - condition: template
         value_template: "{{ has_filter_counter | bool }}"
-      - condition: not
-        conditions:
-          - condition: trigger
-            id:
-              - midnight_reset
-              - dnd_started
-              - reset_action
+      - condition: state
+        entity_id: !input vacuum_robot
+        state: docked
       - condition: template
         value_template: "{{ (states(counter_filter_var) | int(0)) > (counter_limit_var | int(0)) }}"
       - condition: template
         value_template: "{{ (notify_targets_var | count) > 0 }}"
+      - condition: template
+        value_template: >
+          {% if notification_timing_var == 'docked_when_home' %}
+            {{ trigger.id in ['vacuum_docked', 'presence_arrived_home'] and (someone_home | bool) }}
+          {% else %}
+            {{ trigger.id == 'vacuum_docked' }}
+          {% endif %}
     then:
       - repeat:
           for_each: "{{ notify_targets_var }}"
