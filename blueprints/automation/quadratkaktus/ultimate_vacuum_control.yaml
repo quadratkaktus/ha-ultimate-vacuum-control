@@ -792,9 +792,9 @@ action:
               data:
                 title: >
                   {% if notification_language_var == 'de' %}
-                    🧹 Staubsauger-Wartung – {{ vacuum_name }}
+                    🧹 {{ vacuum_name }} - Staubsauger-Wartung 
                   {% else %}
-                    🧹 Vacuum Maintenance – {{ vacuum_name }}
+                    🧹 {{ vacuum_name }} - Vacuum Maintenance
                   {% endif %}
                 message: >
                   {% if notification_language_var == 'de' %}
