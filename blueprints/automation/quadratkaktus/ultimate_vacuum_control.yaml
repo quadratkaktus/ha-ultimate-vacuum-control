@@ -1,5 +1,5 @@
 blueprint:
-  name: "💡 Ultimate Vacuum Control V1.1"
+  name: "💡 Ultimate Vacuum Control V1.2"
   author: quadratkaktus
   description: >
     ## Ultimate Vacuum Cleaner Control (All Helpers Optional)
@@ -8,9 +8,9 @@ blueprint:
 
     ### Optional Helpers
     Need to create helpers? [Open Home Assistant Helpers](https://my.home-assistant.io/redirect/helpers/) and click **+ Create Helper**:
-    * **Counter (`counter`):** Optional Filter Run Counter and/or Daily Runs Counter (`HLP...`)
-    * **Toggle (`input_boolean`):** Optional Guest Mode and/or Vacation Mode
-    * **Schedule (`schedule`):** Optional schedule helpers for Standard / Vacation mode
+      - **Counter (`counter`):** Optional Filter Run Counter and/or Daily Runs Counter (`HLP...`)
+      - **Toggle (`input_boolean`):** Optional Guest Mode and/or Vacation Mode
+      - **Schedule (`schedule`):** Optional schedule helpers for Standard / Vacation mode
   domain: automation
   input:
     devices_and_limits:
@@ -282,7 +282,7 @@ blueprint:
       input:
         notify_targets:
           name: "📱 [1/2] Notification Targets (Optional)"
-          description: Select one or more mobile_app notify entities (e.g. notify.mobile_app_phone_a).
+          description: Select one or more mobile_app notify entities (e.g. notify.qk_iphone13pm -> automatically calls notify.mobile_app_qk_iphone13pm).
           default: []
           selector:
             entity:
@@ -469,7 +469,13 @@ action:
           - repeat:
               for_each: "{{ notify_targets_var }}"
               sequence:
-                - action: "{{ repeat.item }}"
+                - action: >
+                    {% set t = repeat.item %}
+                    {% if t.startswith('notify.') and not t.startswith('notify.mobile_app_') %}
+                      notify.mobile_app_{{ t.split('.', 1)[1] }}
+                    {% else %}
+                      {{ t }}
+                    {% endif %}
                   data:
                     message: clear_notification
                     data:
@@ -729,7 +735,13 @@ action:
       - repeat:
           for_each: "{{ notify_targets_var }}"
           sequence:
-            - action: "{{ repeat.item }}"
+            - action: >
+                {% set t = repeat.item %}
+                {% if t.startswith('notify.') and not t.startswith('notify.mobile_app_') %}
+                  notify.mobile_app_{{ t.split('.', 1)[1] }}
+                {% else %}
+                  {{ t }}
+                {% endif %}
               data:
                 title: >
                   {% if notification_language_var == 'de' %}
